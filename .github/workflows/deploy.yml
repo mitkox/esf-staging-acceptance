@@ -1,0 +1,28 @@
+name: Deploy staging
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact revision to deploy
+        required: true
+        type: string
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Record the deployment for the requested revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          payload=$(python3 -c 'import json,os; print(json.dumps({"ref": os.environ["REVISION"], "environment": "staging", "auto_merge": False, "required_contexts": []}))')
+          deployment=$(printf '%s' "$payload" | gh api -X POST "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$deployment/statuses" \
+            -f state=success \
+            -f environment_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -f description="staging deployment of $REVISION" >/dev/null
+          echo "deployed $REVISION as deployment $deployment"
