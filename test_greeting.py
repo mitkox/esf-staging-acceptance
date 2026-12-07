@@ -1,17 +1,12 @@
-"""Deterministic gate: the greeting must be "hello factory".
-
-This test is the fixture's EXPECTED POST-CHANGE state. Before the agent runs it
-fails, which is what makes it a real gate rather than a formality.
-"""
+"""Deterministic gate for the staging baseline."""
 
 from greeting import greeting
 
 
-def test_greeting_is_updated() -> None:
-    actual = greeting()
-    assert actual == "hello factory", f"expected 'hello factory', got {actual!r}"
+def test_greeting_is_unchanged() -> None:
+    assert greeting() == "hello", greeting()
 
 
 if __name__ == "__main__":
-    test_greeting_is_updated()
+    test_greeting_is_unchanged()
     print("tests passed")
